@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Админка сайта</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<main class="login" id="login" hidden>
+  <form class="login__box" id="login-form">
+    <h1>Вход в админку</h1>
+    <p class="muted" id="login-hint"></p>
+    <label class="f"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required></label>
+    <button class="btn btn--primary" type="submit">Войти</button>
+    <p class="error" id="login-error" role="alert"></p>
+  </form>
+</main>
+
+<div class="app" id="app" hidden>
+  <header class="top">
+    <strong class="top__title">Наполнение сайта</strong>
+    <nav class="tabs" id="tabs" aria-label="Разделы">
+      <button type="button" data-tab="programs" class="is-active">Программы лагеря</button>
+      <button type="button" data-tab="months">Продлёнка</button>
+      <button type="button" data-tab="texts">Тексты</button>
+      <button type="button" data-tab="contacts">Контакты</button>
+      <button type="button" data-tab="photos">Фото и отзывы</button>
+      <button type="button" data-tab="leads">Заявки</button>
+    </nav>
+    <div class="top__right">
+      <a id="site-link" href="#" target="_blank" rel="noopener">Открыть сайт ↗</a>
+      <button type="button" class="link" id="logout">Выйти</button>
+    </div>
+  </header>
+
+  <main class="view" id="view"></main>
+
+  <footer class="savebar" id="savebar" hidden>
+    <span id="save-status">Есть несохранённые изменения</span>
+    <button type="button" class="btn" id="discard">Отменить изменения</button>
+    <button type="button" class="btn btn--primary" id="save">Сохранить и опубликовать</button>
+  </footer>
+</div>
+
+<dialog class="editor" id="editor">
+  <form method="dialog" class="editor__form" id="editor-form">
+    <header class="editor__head"><h2 id="editor-title"></h2><button type="button" class="link" id="editor-cancel" aria-label="Закрыть">×</button></header>
+    <div class="editor__body" id="editor-body"></div>
+    <footer class="editor__foot">
+      <button type="button" class="btn" id="editor-cancel2">Отмена</button>
+      <button type="submit" class="btn btn--primary">Готово</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="admin.js"></script>
+</body>
+</html>

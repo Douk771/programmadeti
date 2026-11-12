@@ -1,0 +1,14 @@
+# Локальный запуск в контейнере:  docker compose up --build
+# Сайт: http://localhost:8080   Админка: http://admin.localhost:8080
+services:
+  site:
+    build: .
+    image: programmadeti:local
+    ports:
+      - "127.0.0.1:8080:8000"
+    volumes:
+      - state:/state
+    restart: unless-stopped
+
+volumes:
+  state:
