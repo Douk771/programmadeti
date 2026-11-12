@@ -24,9 +24,11 @@ uploads/ и собранная главная страница.
   python3 server.py set-password
 """
 import getpass
+import gzip
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import posixpath
 import re
@@ -312,8 +314,28 @@ def image_ext(data):
     return None
 
 
+COMPRESSIBLE = {"text/html", "text/css", "text/plain", "application/javascript", "text/javascript",
+                "application/json", "image/svg+xml"}
+_gzip_cache = {}
+
+
+def gzipped(path, st):
+    key = (path, st.st_mtime, st.st_size)
+    with _lock:
+        hit = _gzip_cache.get(path)
+    if hit and hit[0] == key:
+        return hit[1]
+    with open(path, "rb") as f:
+        body = gzip.compress(f.read(), 6)
+    with _lock:
+        _gzip_cache[path] = (key, body)
+    return body
+
+
 class Handler(SimpleHTTPRequestHandler):
     server_version = "site"
+    protocol_version = "HTTP/1.1"      # одно соединение на много файлов, а не по соединению на файл
+    timeout = 30                       # простаивающее соединение не держит поток бесконечно
 
     # ---------- общее ----------
     def _json(self, code, obj, headers=()):
@@ -385,11 +407,102 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(200, {"ok": True})
         if self._is_admin() and self._path().startswith("/api/"):
             return self._admin_get()
-        super().do_GET()
+        self._serve_file(head_only=False)
 
-    def list_directory(self, path):
-        self.send_error(404)
-        return None
+    def do_HEAD(self):
+        self._serve_file(head_only=True)
+
+    # ---------- раздача файлов: сжатие, кэш, отдача частями ----------
+    def _cache_control(self, url_path):
+        if self._is_admin() and not url_path.startswith(("/assets/", "/uploads/")):
+            return "no-cache"                               # интерфейс админки всегда свежий
+        if url_path.startswith("/uploads/"):
+            return "public, max-age=31536000, immutable"    # имена загруженных файлов уникальны
+        if url_path.startswith("/assets/"):
+            return "public, max-age=604800"
+        if url_path.endswith((".css", ".js")):
+            return "public, max-age=31536000, immutable" if "?v=" in self.path else "public, max-age=3600"
+        return "no-cache"                                   # страницы: браузер сверяется по ETag
+
+    def _serve_file(self, head_only):
+        path = self.translate_path(self.path)
+        if os.path.isdir(path):
+            path = os.path.join(path, "index.html")
+        try:
+            st = os.stat(path)
+            if not os.path.isfile(path):
+                raise OSError
+        except OSError:
+            return self.send_error(404, "File not found")
+        url_path = posixpath.normpath(urllib.parse.unquote(self._path()))
+        ctype = mimetypes.guess_type(path)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
+            ctype += "; charset=utf-8"
+        etag = '"%x-%x"' % (int(st.st_mtime), st.st_size)
+        common = [("ETag", etag), ("Cache-Control", self._cache_control(url_path)), ("Accept-Ranges", "bytes")]
+
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            for k, v in common:
+                self.send_header(k, v)
+            self.send_header("Content-Length", "0")
+            return self.end_headers()
+
+        compressible = ctype.split(";")[0] in COMPRESSIBLE and st.st_size > 600
+        rng = self.headers.get("Range")
+        if compressible and not rng and "gzip" in self.headers.get("Accept-Encoding", ""):
+            body = gzipped(path, st)
+            self.send_response(200)
+            self.send_header("Content-Type", ctype)
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+            self.send_header("Content-Length", str(len(body)))
+            for k, v in common:
+                self.send_header(k, v)
+            self.end_headers()
+            if not head_only:
+                self.wfile.write(body)
+            return
+
+        start, end = 0, st.st_size - 1
+        partial = False
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", rng.strip()) if rng else None
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), end) if m.group(2) else end
+            else:                                           # «последние N байт»
+                start = max(0, st.st_size - int(m.group(2)))
+            if start > end or start >= st.st_size:
+                self.send_response(416)
+                self.send_header("Content-Range", "bytes */%d" % st.st_size)
+                self.send_header("Content-Length", "0")
+                return self.end_headers()
+            partial = True
+        self.send_response(206 if partial else 200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(end - start + 1))
+        if partial:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, st.st_size))
+        if compressible:
+            self.send_header("Vary", "Accept-Encoding")
+        for k, v in common:
+            self.send_header(k, v)
+        self.end_headers()
+        if head_only:
+            return
+        with open(path, "rb") as f:
+            f.seek(start)
+            left = end - start + 1
+            while left > 0:
+                chunk = f.read(min(256 * 1024, left))
+                if not chunk:
+                    break
+                try:
+                    self.wfile.write(chunk)
+                except (BrokenPipeError, ConnectionResetError):
+                    return                                   # браузер закрыл соединение (перемотка видео)
+                left -= len(chunk)
 
     def _admin_get(self):
         path = self._path()

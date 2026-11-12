@@ -122,6 +122,15 @@ def social_links(c, icons, size, order):
     return "".join(out)
 
 
+def version(rel):
+    """Метка версии файла: меняется вместе с файлом, поэтому браузер может кэшировать его надолго."""
+    try:
+        st = os.stat(os.path.join(ROOT, "public", rel))
+        return "%s?v=%x" % (rel, int(st.st_mtime) ^ st.st_size)
+    except OSError:
+        return rel
+
+
 def render(c):
     ui, ct = c["ui"], c["contacts"]
     arrow = E(ui["arrow"])
@@ -200,7 +209,7 @@ def render(c):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="{version("css/style.css")}">
 </head>
 <body>
 
@@ -265,7 +274,7 @@ def render(c):
       <ul class="checklist">{checklist(c["included"]["items"])}</ul>
     </div>
     <div class="included__media">
-      <div class="phone"><video src="{E(c["included"]["video"])}" muted loop playsinline preload="metadata" controls></video></div>
+      <div class="phone"><video src="{E(c["included"]["video"])}" muted loop playsinline preload="none" controls></video></div>
       <p class="included__caption">{E(c["included"]["caption"])}</p>
       <p class="included__more">Больше информации в <span class="socials socials--sm">{social_links(c, ui["small_social_icons"], 30, ("instagram", "whatsapp", "telegram", "telegram_channel"))}</span></p>
     </div>
@@ -397,7 +406,7 @@ def render(c):
 
 <dialog class="lightbox" id="lightbox"><button class="modal__close" type="button" data-close aria-label="Закрыть">×</button><img src="" alt=""></dialog>
 
-<script src="js/main.js" defer></script>
+<script src="{version("js/main.js")}" defer></script>
 </body>
 </html>
 '''
