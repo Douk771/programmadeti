@@ -9,7 +9,12 @@ set -euo pipefail
 # переписывающий этот же файл, не ломает уже запущенный скрипт.
 {
 
-REPO=https://github.com/Douk771/programmadeti.git
+# Репозиторий приватный: сервер читает его отдельным ключом ~/.ssh/programmadeti_repo,
+# публичная половина которого добавлена в репозиторий как deploy key только на чтение.
+REPO=git@github.com:Douk771/programmadeti.git
+REPO_KEY=${REPO_KEY:-$HOME/.ssh/programmadeti_repo}
+[ -f "$REPO_KEY" ] || { echo "нет ключа $REPO_KEY для чтения репозитория (см. README, раздел «Выкладка»)"; exit 1; }
+export GIT_SSH_COMMAND="ssh -i $REPO_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 BRANCH=${BRANCH:-main}
 DIR=${DIR:-$HOME/programmadeti}
 PORT=8020

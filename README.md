@@ -61,16 +61,41 @@ MAX_BOT_TOKEN=... python3 server.py max-id
 
 ## Выкладка на сервер
 
+Репозиторий приватный, поэтому ключей два, и оба — только под одну задачу:
+
+- **ключ чтения репозитория** живёт на сервере (`~/.ssh/programmadeti_repo`), его публичная половина
+  добавлена в репозиторий как deploy key без права записи;
+- **ключ деплоя** живёт в секрете `DEPLOY_SSH_KEY`, его публичная половина лежит на сервере
+  в `authorized_keys` и разрешает запуск одной команды — `deploy.sh`.
+
 Один раз на сервере (пользователь из группы `docker`):
 
-1. Склонировать репозиторий в `~/programmadeti` и запустить `bash ~/programmadeti/deploy/deploy.sh`.
-   Контейнер поднимется на `127.0.0.1:8020`.
-2. Направить DNS-записи `programmadeti.ru`, `www` и `admin` на сервер.
-3. `sudo bash ~/programmadeti/deploy/install-nginx.sh` — сайт в nginx и сертификат Let's Encrypt.
-4. Задать пароль админки:
-   `docker compose -p programmadeti -f docker-compose.yml -f deploy/docker-compose.prod.yml exec site python server.py set-password`
-5. Добавить в `~/.ssh/authorized_keys` публичный ключ деплоя, привязанный к одной команде:
-   `command="bash $HOME/programmadeti/deploy/deploy.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA...`
-   Приватная половина лежит в секрете репозитория `DEPLOY_SSH_KEY`.
+1. Создать ключ чтения и показать его публичную половину:
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "programmadeti-repo-read" -f ~/.ssh/programmadeti_repo && cat ~/.ssh/programmadeti_repo.pub
+   ```
+
+   Строку из вывода добавить в репозиторий: Settings → Deploy keys → Add deploy key, галочку
+   «Allow write access» не ставить.
+2. Склонировать и запустить (контейнер поднимется на `127.0.0.1:8020`):
+
+   ```bash
+   GIT_SSH_COMMAND="ssh -i ~/.ssh/programmadeti_repo -o IdentitiesOnly=yes" git clone git@github.com:Douk771/programmadeti.git ~/programmadeti && bash ~/programmadeti/deploy/deploy.sh
+   ```
+
+3. Направить DNS-записи `programmadeti.ru`, `www` и `admin` на сервер.
+4. `sudo bash ~/programmadeti/deploy/install-nginx.sh` — сайт в nginx и сертификат Let's Encrypt.
+5. Задать пароль админки:
+
+   ```bash
+   cd ~/programmadeti && docker compose -p programmadeti -f docker-compose.yml -f deploy/docker-compose.prod.yml exec site python server.py set-password
+   ```
+
+6. Добавить в `~/.ssh/authorized_keys` публичный ключ деплоя одной строкой:
+
+   ```
+   command="bash $HOME/programmadeti/deploy/deploy.sh",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty ssh-ed25519 AAAA... programmadeti-deploy
+   ```
 
 Дальше обновление — кнопкой: Actions → Deploy → Run workflow (только из `main` и только при зелёном CI).
