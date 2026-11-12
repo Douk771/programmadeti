@@ -124,7 +124,10 @@ button { font: inherit; cursor: pointer; }
 .socials { display: inline-flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .socials a { display: inline-flex; transition: transform .15s; }
 .socials a:hover { transform: scale(1.1); }
-.socials--sm img { width: 30px; height: 30px; object-fit: contain; }
+/* значки не квадратные (Telegram, MAX): вписываем целиком, а не растягиваем */
+.socials img { width: 48px; height: 48px; object-fit: contain; }
+.socials--sm img { width: 30px; height: 30px; }
+.contacts__list li > img { width: 56px; height: 56px; object-fit: contain; }
 
 /* ---------- carousel ---------- */
 .carousel { position: relative; margin-top: 30px; }
