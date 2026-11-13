@@ -80,31 +80,62 @@
     }
   });
 
-  // ---------- show more ----------
+  // ---------- каталог: фильтр по длительности и «показать все» ----------
+  var cards = document.querySelectorAll('#cards .card');
   var moreBtn = document.getElementById('show-more');
+  var empty = document.getElementById('cards-empty');
+  var filter = 'all';
+  var expanded = false;
+  function applyCards() {
+    var shown = 0;
+    cards.forEach(function (card) {
+      var match = filter === 'all' || (' ' + card.dataset.days + ' ').indexOf(' ' + filter + ' ') !== -1;
+      var visible = match && (filter !== 'all' || expanded || !card.hasAttribute('data-extra'));
+      card.hidden = !visible;
+      if (visible) card.style.setProperty('--i', shown++ % 3);
+    });
+    if (empty) empty.hidden = shown > 0;
+    if (moreBtn) {
+      moreBtn.parentNode.hidden = filter !== 'all';
+      moreBtn.setAttribute('aria-expanded', String(expanded));
+      moreBtn.textContent = expanded ? 'Свернуть' : 'Показать все программы';
+    }
+  }
   if (moreBtn) {
     moreBtn.addEventListener('click', function () {
-      var more = document.getElementById('more-cards');
-      more.hidden = !more.hidden;
-      moreBtn.setAttribute('aria-expanded', String(!more.hidden));
-      moreBtn.textContent = more.hidden ? 'Показать ещё' : 'Свернуть';
+      expanded = !expanded;
+      applyCards();
+      if (!expanded) document.getElementById('lager').scrollIntoView();
     });
   }
+  document.querySelectorAll('[data-filter]').forEach(function (chip, _, chips) {
+    chip.addEventListener('click', function () {
+      filter = chip.dataset.filter;
+      chips.forEach(function (c) {
+        c.classList.toggle('is-active', c === chip);
+        c.setAttribute('aria-pressed', String(c === chip));
+      });
+      applyCards();
+    });
+  });
 
   // ---------- carousels ----------
   document.querySelectorAll('[data-carousel]').forEach(function (c) {
     var track = c.querySelector('.carousel__track');
+    var scope = c.closest('section') || c;
     function step(dir) {
       var item = track.querySelector('.shot');
-      var w = item ? item.getBoundingClientRect().width + 16 : track.clientWidth;
+      var w = item ? item.getBoundingClientRect().width + 18 : track.clientWidth;
       var max = track.scrollWidth - track.clientWidth;
       var next = track.scrollLeft + dir * w;
       if (next > max + 4) next = 0;
       if (next < -4) next = max;
       track.scrollTo({ left: next, behavior: 'smooth' });
     }
-    c.querySelector('.carousel__btn--prev').addEventListener('click', function () { step(-1); });
-    c.querySelector('.carousel__btn--next').addEventListener('click', function () { step(1); });
+    var prev = scope.querySelector('[data-carousel-prev]');
+    var nextBtn = scope.querySelector('[data-carousel-next]');
+    if (prev) prev.addEventListener('click', function () { step(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { step(1); });
   });
 
   // ---------- validation ----------
@@ -147,7 +178,7 @@
     form.reset();
     setStatus(form, '');
     form.querySelectorAll('.is-invalid').forEach(function (el) { el.classList.remove('is-invalid'); });
-    form.querySelectorAll('.field, .radio, button[type="submit"], .consent, .form__sub, fieldset, .quiz__nav, .quiz__progress')
+    form.querySelectorAll('.field, .radio, button[type="submit"], .consent, .form__sub, fieldset, .quiz__nav, .quiz__progress, .quiz__bar')
       .forEach(function (el) { el.style.display = ''; });
   }
 
@@ -158,6 +189,8 @@
     form.dataset.step = n;
     form.querySelector('[data-step-now]').textContent = n + 1;
     form.querySelector('[data-step-total]').textContent = steps.length;
+    var bar = form.querySelector('[data-step-bar]');
+    if (bar) bar.style.width = ((n + 1) / steps.length * 100) + '%';
     form.querySelector('[data-prev]').hidden = n === 0;
     form.querySelector('[data-next]').hidden = n === steps.length - 1;
     form.querySelector('[data-submit]').hidden = n !== steps.length - 1;
@@ -217,7 +250,7 @@
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }).then(function () {
-        form.querySelectorAll('.field, .radio, button[type="submit"], .consent, .form__sub, fieldset, .quiz__nav, .quiz__progress')
+        form.querySelectorAll('.field, .radio, button[type="submit"], .consent, .form__sub, fieldset, .quiz__nav, .quiz__progress, .quiz__bar')
           .forEach(function (el) { el.style.display = 'none'; });
         setStatus(form, 'Спасибо! Заявка отправлена, мы свяжемся с вами в ближайшее время.', 'is-ok');
       }).catch(function () {
@@ -240,5 +273,42 @@
         if (en.isIntersecting) { video.play().catch(function () {}); } else { video.pause(); }
       });
     }, { threshold: 0.5 }).observe(video);
+  }
+
+  // ---------- появление блоков при прокрутке ----------
+  var reveals = document.querySelectorAll('[data-reveal]');
+  document.querySelectorAll('.months, .facts, .checklist, .reviews').forEach(function (group) {
+    Array.prototype.forEach.call(group.children, function (el, i) { el.style.setProperty('--i', i % 4); });
+  });
+  cards.forEach(function (card, i) { card.style.setProperty('--i', i % 3); });
+  if ('IntersectionObserver' in window) {
+    var revealer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        revealer.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function (el) { revealer.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  // ---------- карта: подгружается, только когда до неё почти доскроллили ----------
+  var map = document.querySelector('[data-map-src]');
+  function loadMap() {
+    var sc = document.createElement('script');
+    sc.async = true;
+    sc.src = map.dataset.mapSrc;
+    map.appendChild(sc);
+  }
+  if (map) {
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries, obs) {
+        if (entries.some(function (en) { return en.isIntersecting; })) { obs.disconnect(); loadMap(); }
+      }, { rootMargin: '600px 0px' }).observe(map);
+    } else {
+      loadMap();
+    }
   }
 })();

@@ -207,6 +207,7 @@
           (function () { var f = field('Показывать сразу', lager, 'visible_count', { type: 'number', min: 1, max: 60 }); f.querySelector('input').addEventListener('change', refresh); return f; })()
         ]),
         field('Заголовок раздела', lager, 'title'),
+        field('Подзаголовок', lager, 'subtitle'),
         el('p', { class: 'divider', text: 'Программы' }),
         list
       ];
@@ -239,8 +240,8 @@
       return [
         el('h1', { text: 'Тексты' }),
         el('p', { class: 'muted', text: 'Заголовки и тексты разделов главной страницы.' }),
-        group('Главный экран', [field('Заголовок', c.hero, 'title'), field('Пункты под заголовком', c.hero, 'bullets', { type: 'lines', hint: 'Каждый пункт с новой строки.' }), picture('Фоновая картинка', c.hero, 'image')]),
-        group('О нас', [field('Заголовок', c.about, 'title'), field('Текст', c.about, 'text', { type: 'textarea', tall: true, hint: 'Каждая строка — абзац.' }), picture('Фото', c.about, 'image')]),
+        group('Главный экран', [field('Плашка над заголовком', c.hero, 'kicker'), field('Заголовок', c.hero, 'title', { hint: 'Слова в **двойных звёздочках** выделяются жёлтым маркером.' }), field('Текст под заголовком', c.hero, 'lead', { type: 'textarea' }), field('Пункты с галочками', c.hero, 'bullets', { type: 'lines', hint: 'Каждый пункт с новой строки.' }), field('Рукописная пометка у фото', c.hero, 'note'), picture('Картинка для превью ссылки', c.hero, 'image', { hint: 'Показывается, когда ссылкой на сайт делятся в мессенджерах и соцсетях. На самой странице стоят обложки первых трёх смен из каталога.' })]),
+        group('О нас', [field('Заголовок', c.about, 'title'), field('Текст', c.about, 'text', { type: 'textarea', tall: true, hint: 'Каждая строка — абзац.' }), field('Цифры под текстом', c.about, 'facts', { type: 'lines', hint: 'Каждая с новой строки: крупная часть, тире, подпись. Например: 600+ детей — побывали в нашем лагере.' }), picture('Фото', c.about, 'image')]),
         group('Что входит в программу смены', [field('Заголовок', c.included, 'title'), field('Вводная строка', c.included, 'lead'), field('Пункты списка', c.included, 'items', { type: 'lines', hint: 'Каждый пункт с новой строки.' }), field('Подпись под видео', c.included, 'caption')]),
         group('Почему мы', [field('Заголовок', c.why, 'title'), field('Текст', c.why, 'text', { type: 'textarea', tall: true, hint: 'Каждая строка — абзац.' })]),
         group('Форма «Остались вопросы»', [field('Заголовок', c.questions, 'title'), field('Подзаголовок', c.questions, 'subtitle')]),
