@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Выкладка/обновление сайта programmadeti.ru — БЕЗ sudo, от пользователя из группы docker.
 #   bash ~/programmadeti/deploy/deploy.sh      (обновляет до main и перезапускает контейнер)
+#   SITE=new1 bash ~/programmadeti-new1/deploy/deploy.sh   (предпросмотр: ветка redesign -> new1.programmadeti.ru)
 # nginx и сертификат ставятся один раз отдельно: sudo bash ~/programmadeti/deploy/install-nginx.sh
 # Наполнение из админки, загруженные картинки и заявки лежат в docker-томе и выкладкой не затрагиваются.
 set -euo pipefail
@@ -15,9 +16,14 @@ REPO=git@github.com:Douk771/programmadeti.git
 REPO_KEY=${REPO_KEY:-$HOME/.ssh/programmadeti_repo}
 [ -f "$REPO_KEY" ] || { echo "нет ключа $REPO_KEY для чтения репозитория (см. README, раздел «Выкладка»)"; exit 1; }
 export GIT_SSH_COMMAND="ssh -i $REPO_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-BRANCH=${BRANCH:-main}
-DIR=${DIR:-$HOME/programmadeti}
-PORT=8020
+# SITE выбирает экземпляр. По умолчанию — боевой сайт. SITE=new1 — предпросмотр редизайна
+# на new1.programmadeti.ru: своя папка, свой контейнер, свой порт и свой том состояния,
+# боевой сайт и его наполнение не затрагиваются.
+case "${SITE:-prod}" in
+  prod) BRANCH=${BRANCH:-main};     DIR=${DIR:-$HOME/programmadeti};      PROJECT=programmadeti;      PORT=8020; OVERRIDE=deploy/docker-compose.prod.yml ;;
+  new1) BRANCH=${BRANCH:-redesign}; DIR=${DIR:-$HOME/programmadeti-new1}; PROJECT=programmadeti-new1; PORT=8021; OVERRIDE=deploy/docker-compose.new1.yml ;;
+  *) echo "неизвестный экземпляр SITE=$SITE (есть prod и new1)"; exit 1 ;;
+esac
 
 if [ -d "$DIR/.git" ]; then
   git -C "$DIR" fetch --quiet origin "$BRANCH"
@@ -28,9 +34,9 @@ else
 fi
 
 cd "$DIR"
-COMPOSE=(docker compose -p programmadeti -f docker-compose.yml -f deploy/docker-compose.prod.yml)
+COMPOSE=(docker compose -p "$PROJECT" -f docker-compose.yml -f "$OVERRIDE")
 REV=$(git rev-parse HEAD)
-STAMP="$HOME/.programmadeti-deployed"
+STAMP="$HOME/.$PROJECT-deployed"
 
 # Код не менялся и контейнер жив — пересборка не нужна.
 if [ "$(cat "$STAMP" 2>/dev/null)" = "$REV" ] && curl -sf "http://127.0.0.1:$PORT/api/health" >/dev/null; then

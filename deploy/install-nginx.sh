@@ -5,7 +5,13 @@
 # иначе certbot не выдаст сертификат. Существующие сайты nginx не трогаются.
 set -euo pipefail
 
-DOMAIN=programmadeti.ru
+# Без аргумента — боевой сайт. «sudo bash install-nginx.sh new1» — предпросмотр new1.programmadeti.ru
+# (ставится после боевого: использует его зону ограничения частоты запросов).
+case "${1:-prod}" in
+  prod) DOMAIN=programmadeti.ru;      CERT_DOMAINS=(-d programmadeti.ru -d www.programmadeti.ru -d admin.programmadeti.ru) ;;
+  new1) DOMAIN=new1.programmadeti.ru; CERT_DOMAINS=(-d new1.programmadeti.ru) ;;
+  *) echo "неизвестный сайт: $1 (есть prod и new1)"; exit 1 ;;
+esac
 SRC="$(cd "$(dirname "$0")" && pwd)/nginx/$DOMAIN.conf"
 DST="/etc/nginx/sites-available/$DOMAIN.conf"
 
@@ -29,6 +35,6 @@ systemctl reload nginx
 if [ ! -d "/etc/letsencrypt/live/$DOMAIN" ]; then
   command -v certbot >/dev/null || apt-get install -y certbot python3-certbot-nginx
   certbot --nginx --non-interactive --agree-tos --register-unsafely-without-email --redirect \
-    -d "$DOMAIN" -d "www.$DOMAIN" -d "admin.$DOMAIN"
+    "${CERT_DOMAINS[@]}"
 fi
-echo "готово: https://$DOMAIN и https://admin.$DOMAIN"
+echo "готово: https://$DOMAIN"

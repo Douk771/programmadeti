@@ -1,0 +1,17 @@
+# Предпросмотр редизайна (new1.programmadeti.ru): поверх docker-compose.yml.
+#   docker compose -p programmadeti-new1 -f docker-compose.yml -f deploy/docker-compose.new1.yml up -d --build
+# Отдельный проект compose — значит отдельный том состояния: наполнение, заявки и пароль админки
+# боевого сайта сюда не попадают, а здешние — на боевой. Слушает 127.0.0.1:8021.
+# Файл с секретами не подключён: заявки с предпросмотра только пишутся в его том и никуда не пересылаются.
+services:
+  site:
+    image: programmadeti:new1
+    ports: !override
+      - "127.0.0.1:8021:8000"
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
