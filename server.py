@@ -609,7 +609,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self._is_admin():
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("X-Robots-Tag", "noindex")
-            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'")
+            self.send_header("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com")
         super().end_headers()
 
 
