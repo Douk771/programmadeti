@@ -318,7 +318,7 @@
     },
 
     leads: function () {
-      var box = el('div', {}, [el('p', { class: 'muted', text: 'Загружаем…' })]);
+      var box = el('div', { class: 'leads-wrap' }, [el('p', { class: 'muted', text: 'Загружаем…' })]);
       api('GET', '/api/leads').then(function (r) {
         box.textContent = '';
         if (!r.leads.length) { box.appendChild(el('p', { class: 'muted', text: 'Заявок пока нет.' })); return; }
@@ -341,7 +341,16 @@
     var y = window.scrollY;
     view.textContent = '';
     views[tab]().forEach(function (n) { view.appendChild(n); });
-    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('is-active', b.dataset.tab === tab); });
+    document.querySelectorAll('#tabs button').forEach(function (b) {
+      var active = b.dataset.tab === tab;
+      b.classList.toggle('is-active', active);
+      if (active) {
+        b.setAttribute('aria-current', 'page');
+        $('current-section').textContent = b.textContent.trim();
+      } else {
+        b.removeAttribute('aria-current');
+      }
+    });
     touch();
     window.scrollTo(0, y);
   }

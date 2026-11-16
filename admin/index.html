@@ -4,50 +4,101 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Админка сайта</title>
+<meta name="theme-color" content="#fbf7ec">
+<title>Пластилин — управление сайтом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
 
 <main class="login" id="login" hidden>
   <form class="login__box" id="login-form">
-    <h1>Вход в админку</h1>
+    <div class="brand brand--login">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M112 8 44 40l14 8 54-40zM58 48l4 20 12-12M112 8 74 56l22 12 16-60z"/><path d="M36 46C22 52 14 60 6 72" stroke-dasharray="2 9"/></svg>
+      </span>
+      <span class="brand__text"><b>Программы</b><small>для детских центров</small></span>
+    </div>
+    <div class="login__heading">
+      <span class="eyebrow">Панель управления</span>
+      <h1>Вход в админку</h1>
+      <p class="login__intro">Всё наполнение сайта — в одном удобном месте.</p>
+    </div>
     <p class="muted" id="login-hint"></p>
-    <label class="f"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" required></label>
-    <button class="btn btn--primary" type="submit">Войти</button>
+    <label class="f"><span>Пароль</span><input type="password" name="password" autocomplete="current-password" placeholder="Введите пароль" required></label>
+    <button class="btn btn--primary btn--block" type="submit">Войти в панель <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
     <p class="error" id="login-error" role="alert"></p>
+    <p class="login__foot">Пластилин · программы с заботой о детях</p>
   </form>
 </main>
 
 <div class="app" id="app" hidden>
-  <header class="top">
-    <strong class="top__title">Наполнение сайта</strong>
-    <nav class="tabs" id="tabs" aria-label="Разделы">
-      <button type="button" data-tab="programs" class="is-active">Программы лагеря</button>
-      <button type="button" data-tab="months">Продлёнка</button>
-      <button type="button" data-tab="texts">Тексты</button>
-      <button type="button" data-tab="contacts">Контакты</button>
-      <button type="button" data-tab="photos">Фото и отзывы</button>
-      <button type="button" data-tab="leads">Заявки</button>
-    </nav>
-    <div class="top__right">
-      <a id="site-link" href="#" target="_blank" rel="noopener">Открыть сайт ↗</a>
-      <button type="button" class="link" id="logout">Выйти</button>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M112 8 44 40l14 8 54-40zM58 48l4 20 12-12M112 8 74 56l22 12 16-60z"/><path d="M36 46C22 52 14 60 6 72" stroke-dasharray="2 9"/></svg>
+      </span>
+      <span class="brand__text"><b>Программы</b><small>для детских центров</small></span>
+      <span class="brand__badge">admin</span>
     </div>
-  </header>
+    <div class="sidebar__caption">Управление сайтом</div>
+    <nav class="tabs" id="tabs" aria-label="Разделы админки">
+      <button type="button" data-tab="programs" class="is-active">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 5.5v14A1.5 1.5 0 0 0 5.5 21H20v-4M9 7h7"/></svg></span>
+        <span>Программы лагеря</span>
+      </button>
+      <button type="button" data-tab="months">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></span>
+        <span>Продлёнка</span>
+      </button>
+      <button type="button" data-tab="texts">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6V4h16v2M9 20h6M12 4v16M7 9h10"/></svg></span>
+        <span>Тексты</span>
+      </button>
+      <button type="button" data-tab="contacts">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 11-9 11S3 17 3 10a9 9 0 1 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+        <span>Контакты</span>
+      </button>
+      <button type="button" data-tab="photos">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></span>
+        <span>Фото и отзывы</span>
+      </button>
+      <button type="button" data-tab="leads">
+        <span class="tab__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <span>Заявки</span>
+      </button>
+    </nav>
+    <div class="sidebar__note">
+      <span>Маленькие изменения — большая забота</span>
+      <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 15c13-17 21 14 35-2s21 11 34-1 22 7 45-5"/></svg>
+    </div>
+  </aside>
 
-  <main class="view" id="view"></main>
+  <div class="workspace">
+    <header class="top">
+      <div class="top__heading"><span>Текущий раздел</span><strong id="current-section">Программы лагеря</strong></div>
+      <div class="top__right">
+        <a class="top__site" id="site-link" href="#" target="_blank" rel="noopener" aria-label="Открыть сайт в новой вкладке"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span>Открыть сайт</span></a>
+        <span class="top__divider" aria-hidden="true"></span>
+        <button type="button" class="logout" id="logout" aria-label="Выйти из админки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/></svg><span>Выйти</span></button>
+      </div>
+    </header>
+
+    <main class="view" id="view"></main>
+  </div>
 
   <footer class="savebar" id="savebar" hidden>
-    <span id="save-status">Есть несохранённые изменения</span>
+    <span class="savebar__status"><i aria-hidden="true"></i><span id="save-status">Есть несохранённые изменения</span></span>
     <button type="button" class="btn" id="discard">Отменить изменения</button>
-    <button type="button" class="btn btn--primary" id="save">Сохранить и опубликовать</button>
+    <button type="button" class="btn btn--primary" id="save"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Сохранить и опубликовать</button>
   </footer>
 </div>
 
-<dialog class="editor" id="editor">
+<dialog class="editor" id="editor" aria-labelledby="editor-title">
   <form method="dialog" class="editor__form" id="editor-form">
-    <header class="editor__head"><h2 id="editor-title"></h2><button type="button" class="link" id="editor-cancel" aria-label="Закрыть">×</button></header>
+    <header class="editor__head"><div><span class="eyebrow">Редактор карточки</span><h2 id="editor-title"></h2></div><button type="button" class="editor__close" id="editor-cancel" aria-label="Закрыть">×</button></header>
     <div class="editor__body" id="editor-body"></div>
     <footer class="editor__foot">
       <button type="button" class="btn" id="editor-cancel2">Отмена</button>
