@@ -252,8 +252,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .panel { position: relative; margin-top: 56px; padding: 44px 48px; background: var(--lime-soft); border-radius: var(--radius); }
 .panel::before { content: ''; position: absolute; top: -14px; left: 56px; width: 120px; height: 30px; background: rgba(255, 210, 63, .9); rotate: -3deg; border-radius: 2px; }
 .panel h3 { font-size: clamp(24px, 2.6vw, 32px); font-weight: 900; }
-.panel .checklist { grid-template-columns: 1fr 1fr; gap: 16px 40px; }
+.panel .checklist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.panel .checklist li { padding: 20px 22px; border: 1px solid rgba(42, 132, 49, .14); border-radius: 18px; background: rgba(255, 255, 255, .78); box-shadow: 0 8px 20px -16px rgba(23, 37, 27, .45); line-height: 1.45; }
+.panel .checklist li:last-child:nth-child(odd) { grid-column: 1 / -1; background: var(--sun-soft); border-color: rgba(23, 37, 27, .08); }
 .panel .tick { background: var(--grass); color: #fff; }
+.panel .checklist li:last-child:nth-child(odd) .tick { background: var(--sun); color: var(--forest-deep); }
 
 /* ---------- почему мы ---------- */
 .why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: start; }
